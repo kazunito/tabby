@@ -1,5 +1,5 @@
 import { NgModule } from '@angular/core'
-import { PlatformService, LogService, UpdaterService, DockingService, HostAppService, ThemesService, Platform, AppService, ConfigService, LocaleService, WIN_BUILD_FLUENT_BG_SUPPORTED, isWindowsBuild, HostWindowService, HotkeyProvider, ConfigProvider, FileProvider } from 'tabby-core'
+import { PlatformService, LogService, UpdaterService, DockingService, HostAppService, ThemesService, Platform, AppService, ConfigService, LocaleService, WIN_BUILD_FLUENT_BG_SUPPORTED, isWindowsBuild, HostWindowService, HotkeyProvider, ConfigProvider, FileProvider, TabProgress } from 'tabby-core'
 import { TerminalColorSchemeProvider, TerminalContextMenuItemProvider, TerminalDecorator } from 'tabby-terminal'
 import { SFTPContextMenuItemProvider, SSHProfileImporter, AutoPrivateKeyLocator } from 'tabby-ssh'
 import { PTYInterface, ShellProvider, UACService } from 'tabby-local'
@@ -20,6 +20,7 @@ import { AppMenuService } from './services/appMenu.service'
 import { ElectronUACService } from './services/uac.service'
 
 import { ElectronHotkeyProvider } from './hotkeys'
+import { toElectronAccelerator } from './globalHotkey'
 import { ElectronConfigProvider } from './config'
 import { EditSFTPContextMenu } from './sftpContextMenu'
 import { ExportTerminalContextMenu } from './terminalContextMenu'
@@ -124,13 +125,16 @@ export default class ElectronModule {
             }
         })
 
-        let lastProgress: number|null = null
+        let lastProgress: TabProgress = null
         app.tabOpened$.subscribe(tab => {
             tab.progress$.pipe(auditTime(250)).subscribe(progress => {
                 if (lastProgress === progress) {
                     return
                 }
-                if (progress !== null) {
+                if (progress === 'indeterminate') {
+                    // Values above 1 show an indeterminate progressbar
+                    hostWindow.setProgressBar(2)
+                } else if (progress !== null) {
                     hostWindow.setProgressBar(progress / 100.0)
                 } else {
                     hostWindow.setProgressBar(-1)
@@ -167,12 +171,7 @@ export default class ElectronModule {
             item = typeof item === 'string' ? [item] : item
 
             try {
-                let electronKeySpec = item[0]
-                electronKeySpec = electronKeySpec.replaceAll('Meta', 'Super')
-                electronKeySpec = electronKeySpec.replaceAll('⌘', 'Command')
-                electronKeySpec = electronKeySpec.replaceAll('⌥', 'Alt')
-                electronKeySpec = electronKeySpec.replaceAll('-', '+')
-                specs.push(electronKeySpec)
+                specs.push(toElectronAccelerator(item[0]))
             } catch (err) {
                 console.error('Could not register the global hotkey:', err)
             }
