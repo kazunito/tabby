@@ -46,7 +46,7 @@ export class SSHMultiplexerService {
     }
 
     private async getMultiplexerKey (profile: SSHProfile) {
-        let key = `${profile.options.host}:${profile.options.port}:${profile.options.user}:${profile.options.proxyCommand}:${profile.options.socksProxyHost}:${profile.options.socksProxyPort}:${profile.options.httpProxyHost}:${profile.options.httpProxyPort}`
+        let key = `${profile.options.host}:${profile.options.port}:${profile.options.user}:${profile.options.proxyCommand}:${profile.options.socksProxyHost}:${profile.options.socksProxyPort}:${profile.options.httpProxyHost}:${profile.options.httpProxyPort}:${profile.options.awsSsm ? `ssm:${profile.options.awsSsmRegion ?? ''}:${profile.options.awsSsmProfile ?? ''}` : ''}`
         if (profile.options.jumpHost) {
             const jumpConnection = (await this.profilesService.getProfiles()).find(x => x.id === profile.options.jumpHost)
             if (!jumpConnection) {

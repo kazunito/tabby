@@ -15,6 +15,12 @@ ul.nav-tabs(ngbNav, #nav='ngbNav')
                         ) Direct
                         button.dropdown-item(
                             *ngIf='hostApp.platform !== Platform.Web',
+                            (click)='connectionMode = "awsSsm"',
+                        )
+                            div AWS SSM
+                            .text-muted(translate) Connect through AWS Systems Manager using the instance ID as the host
+                        button.dropdown-item(
+                            *ngIf='hostApp.platform !== Platform.Web',
                             (click)='connectionMode = "proxyCommand"',
                         )
                             div Proxy command
@@ -49,6 +55,23 @@ ul.nav-tabs(ngbNav, #nav='ngbNav')
                         placeholder='22',
                         [(ngModel)]='profile.options.port',
                     )
+
+            .d-flex.w-100(*ngIf='connectionMode === "awsSsm"')
+                .mb-3.w-100.me-2
+                    label(translate) AWS region
+                    input.form-control(
+                        type='text',
+                        placeholder='ap-northeast-1',
+                        [(ngModel)]='profile.options.awsSsmRegion',
+                    )
+                .mb-3.w-100
+                    label(translate) AWS profile
+                    input.form-control(
+                        type='text',
+                        placeholder='default',
+                        [(ngModel)]='profile.options.awsSsmProfile',
+                    )
+            .text-muted.small.mb-3(*ngIf='connectionMode === "awsSsm"', translate) Enter the instance ID (i-...) as the host. Requires the AWS CLI and the Session Manager plugin. Leave the region and profile empty to use the AWS CLI defaults.
 
             .mb-3(*ngIf='connectionMode === "proxyCommand"')
                 label(translate) Proxy command

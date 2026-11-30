@@ -20,7 +20,7 @@ export class SSHProfileSettingsComponent implements ProfileSettingsComponent<SSH
     profile: ProxifiedConfig<FullyDefined<SSHProfile>>
     hasSavedPassword: boolean
 
-    connectionMode: 'direct'|'proxyCommand'|'jumpHost'|'socksProxy'|'httpProxy' = 'direct'
+    connectionMode: 'direct'|'awsSsm'|'proxyCommand'|'jumpHost'|'socksProxy'|'httpProxy' = 'direct'
 
     supportedAlgorithms = supportedAlgorithms
     algorithms: Record<string, Record<string, boolean>> = {}
@@ -48,7 +48,9 @@ export class SSHProfileSettingsComponent implements ProfileSettingsComponent<SSH
             }
         }
 
-        if (this.profile.options.proxyCommand) {
+        if (this.profile.options.awsSsm) {
+            this.connectionMode = 'awsSsm'
+        } else if (this.profile.options.proxyCommand) {
             this.connectionMode = 'proxyCommand'
         } else if (this.profile.options.jumpHost) {
             this.connectionMode = 'jumpHost'
@@ -138,6 +140,11 @@ export class SSHProfileSettingsComponent implements ProfileSettingsComponent<SSH
         if (this.connectionMode !== 'jumpHost') {
             this.profile.options.jumpHost = null
         }
+        this.profile.options.awsSsm = this.connectionMode === 'awsSsm'
+        if (this.connectionMode !== 'awsSsm') {
+            this.profile.options.awsSsmRegion = null
+            this.profile.options.awsSsmProfile = null
+        }
         if (this.connectionMode !== 'proxyCommand') {
             this.profile.options.proxyCommand = null
         }
@@ -164,6 +171,7 @@ export class SSHProfileSettingsComponent implements ProfileSettingsComponent<SSH
     getConnectionDropdownTitle () {
         return {
             direct: 'Direct',
+            awsSsm: 'AWS SSM',
             proxyCommand: 'Proxy command',
             jumpHost: 'Jump host',
             socksProxy: 'SOCKS proxy',

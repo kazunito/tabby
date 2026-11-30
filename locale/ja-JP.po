@@ -2652,3 +2652,19 @@ msgstr "ヘルプ"
 #: tabby-electron/src/services/appMenu.service.ts
 msgid "Website"
 msgstr "Web サイト"
+
+#: tabby-ssh/src/components/sshProfileSettings.component.pug
+msgid "Connect through AWS Systems Manager using the instance ID as the host"
+msgstr "AWS Systems Manager 経由で接続します(ホストにインスタンス ID を入力)"
+
+#: tabby-ssh/src/components/sshProfileSettings.component.pug
+msgid "AWS region"
+msgstr "AWS のリージョン"
+
+#: tabby-ssh/src/components/sshProfileSettings.component.pug
+msgid "AWS profile"
+msgstr "AWS のプロファイル"
+
+#: tabby-ssh/src/components/sshProfileSettings.component.pug
+msgid "Enter the instance ID (i-...) as the host. Requires the AWS CLI and the Session Manager plugin. Leave the region and profile empty to use the AWS CLI defaults."
+msgstr "ホストにインスタンス ID(i-...)を入力します。AWS CLI と Session Manager plugin が必要です。リージョンとプロファイルを空にすると、AWS CLI の既定の設定を使います。"

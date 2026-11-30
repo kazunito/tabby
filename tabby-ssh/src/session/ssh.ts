@@ -22,6 +22,7 @@ import { selectNextAuthMethod, updateAuthPlanAfterFailure } from './authMethodSe
 import { agentHasIdentity, buildRequestIdentitiesMessage, parseIdentitiesAnswer } from './agentIdentities'
 import { bridgeSocketToChannel } from './socketChannel'
 import { parseProxyCommand } from './proxyCommand'
+import { buildAwsSsmCommand } from './awsSsm'
 
 const WINDOWS_OPENSSH_AGENT_PIPE = '\\\\.\\pipe\\openssh-ssh-agent'
 
@@ -430,7 +431,20 @@ export class SSHSession {
 
         // eslint-disable-next-line @typescript-eslint/init-declarations
         let transport: russh.SshTransport
-        if (this.profile.options.proxyCommand) {
+        if (this.profile.options.awsSsm) {
+            const { command, args } = buildAwsSsmCommand(
+                {
+                    host: this.profile.options.host,
+                    port: this.profile.options.port,
+                    region: this.profile.options.awsSsmRegion,
+                    profile: this.profile.options.awsSsmProfile,
+                },
+                process.platform,
+                process.env.PATH,
+            )
+            this.emitServiceMessage(colors.bgBlue.black(' AWS SSM ') + ` Using aws ${args.slice(args.indexOf('ssm')).join(' ')}`)
+            transport = await russh.SshTransport.newCommand(command, args)
+        } else if (this.profile.options.proxyCommand) {
             this.emitServiceMessage(colors.bgBlue.black(' Proxy command ') + ` Using ${this.profile.options.proxyCommand}`)
 
             const argv = parseProxyCommand(

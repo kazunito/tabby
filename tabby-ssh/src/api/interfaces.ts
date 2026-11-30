@@ -35,6 +35,9 @@ export interface SSHProfileOptions extends LoginScriptsOptions {
     socksProxyPort: number | null
     httpProxyHost: string | null
     httpProxyPort: number | null
+    awsSsm?: boolean
+    awsSsmRegion?: string | null
+    awsSsmProfile?: string | null
     reuseSession: boolean
     input: InputProcessingOptions,
     cwd: string | null
